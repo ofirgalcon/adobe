@@ -17,7 +17,7 @@ $factory->define(Adobe_model::class, function (Faker\Generator $faker) {
         'app_name' => $app['name'],
         'sapcode' => $app['sapcode'],
         'base_version' => $faker->numerify('##.#'),
-        'year_edition' => $faker->randomElement(['2024', '2025', '2026', '']),
+        'year_edition' => $faker->randomElement(['2024', '2025', '2026', '2027', '']),
         'installed_version' => $installed,
         'latest_version' => $latest,
         'description' => $app['desc'],
