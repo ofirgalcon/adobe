@@ -56,7 +56,10 @@ var formatAdobeAppName = function(colNumber, row) {
         sapcode = $('td:eq(' + (colNumber + 1) + ')', row).text().trim(),
         appName = resolveAdobeAppName(rawName, sapcode);
 
-    if (typeof mr.appIcon === 'function' && mr.appIconsEnabled()) {
+    if (typeof mr !== 'undefined'
+        && typeof mr.appIcon === 'function'
+        && typeof mr.appIconsEnabled === 'function'
+        && mr.appIconsEnabled()) {
         col.empty().append(mr.appIcon(appName, appName));
     } else if (appName !== rawName) {
         col.text(appName);

@@ -39,7 +39,13 @@
     <div class="row">
         <div class="col-lg-12">
             <h3 style="margin-top: 0; margin-bottom: 12px;">
-                <?= module_icon_html('mr-adobe-icon', '/local/adobe_logo_sq.svg') ?>
+                <?php
+                $adobe_mask = '/local/adobe_logo_sq.svg';
+                $adobe_svg = (defined('PUBLIC_ROOT') ? PUBLIC_ROOT : '') . ltrim($adobe_mask, '/');
+                if (function_exists('module_icon_html') && $adobe_svg !== '' && is_readable($adobe_svg)) {
+                    echo module_icon_html('mr-adobe-icon', $adobe_mask) . ' ';
+                }
+                ?>
                 <span data-i18n="adobe.admin.title"></span>
             </h3>
         </div>

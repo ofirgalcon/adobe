@@ -14,7 +14,13 @@
         <i class="btn btn-default tab-btn fa fa-map"></i>
     </a>
 </div>
-<h2><?= module_icon_html('mr-adobe-icon', '/local/adobe_logo_sq.svg') ?> <span data-i18n="adobe.listing.title"></span></h2>
+<h2><?php
+$adobe_mask = '/local/adobe_logo_sq.svg';
+$adobe_svg = (defined('PUBLIC_ROOT') ? PUBLIC_ROOT : '') . ltrim($adobe_mask, '/');
+if (function_exists('module_icon_html') && $adobe_svg !== '' && is_readable($adobe_svg)) {
+    echo module_icon_html('mr-adobe-icon', $adobe_mask) . ' ';
+}
+?><span data-i18n="adobe.listing.title"></span></h2>
 
 <div id="adobe-msg" data-i18n="loading"></div>
 <div id="adobe-table-view" class="hide">
@@ -107,7 +113,10 @@ $(document).on('appReady', function(e, lang) {
                 ? resolveAdobeAppName(app.app_name || '', app.sapcode || '')
                 : (app.app_name || '');
             var nameCell = $('<td>');
-            if (typeof mr.appIcon === 'function' && mr.appIconsEnabled()) {
+            if (typeof mr !== 'undefined'
+                && typeof mr.appIcon === 'function'
+                && typeof mr.appIconsEnabled === 'function'
+                && mr.appIconsEnabled()) {
                 nameCell.append(mr.appIcon(appName, appName));
             } else {
                 nameCell.text(appName);
