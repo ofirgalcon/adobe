@@ -1,22 +1,42 @@
 # Adobe Creative Cloud Module for MunkiReport
 
-Comprehensive reporting for Adobe Creative Cloud applications with  year edition detection and version tracking.
+Reporting for Adobe Creative Cloud applications: inventory, year edition, and optional update-status against Adobe’s update channel.
 
 ## Requirements
 
-- **Adobe Remote Update Manager** at `/usr/local/bin/RemoteUpdateManager`
+### Required
+
 - **Adobe Uninstaller** at `/usr/local/bin/AdobeUninstaller`
 
-### Downloads
-- [Adobe Remote Update Manager](https://adminconsole.adobe.com/) → Packages
-- [Adobe Uninstaller](https://helpx.adobe.com/uk/creative-cloud/help/uninstall-creative-cloud-desktop-app.html)
+Without AdobeUninstaller the client script exits and reports nothing. Inventory (installed apps, versions, year editions) comes only from `AdobeUninstaller --list`.
 
-*Requires Adobe Enterprise license*
+### Optional — Remote Update Manager (RUM)
+
+- **Adobe Remote Update Manager** at `/usr/local/bin/RemoteUpdateManager`
+
+**You do not need RUM installed** to use this module. Many sites never deploy it (e.g. Adobe via Munki, or staff who manage their own versions). With only AdobeUninstaller you still get installed apps, versions, and year editions.
+
+Deploy RUM only if you want **update status** (installed vs Adobe’s latest) for Creative Cloud apps. Without RUM (or until a RUM list succeeds), latest-version and Yes/No stay **Unknown**. Creative Cloud Desktop (`KCCC`) can still resolve latest via helpx.adobe.com without RUM.
+
+| What you want | AdobeUninstaller | RUM |
+|---|---|---|
+| Inventory + year editions | Required | Not needed |
+| Up-to-date / update-available status | Required | Required |
+| Creative Cloud Desktop (KCCC) latest version | Required | Not needed (uses helpx.adobe.com) |
+
+This module never installs or applies Adobe updates. If RUM is present it only runs `RemoteUpdateManager --action=list` to read latest versions.
+
+### Downloads
+
+- [Adobe Uninstaller](https://helpx.adobe.com/uk/creative-cloud/help/uninstall-creative-cloud-desktop-app.html)
+- [Adobe Remote Update Manager](https://adminconsole.adobe.com/) → Packages (optional; Enterprise)
+
+*AdobeUninstaller and RUM typically need an Adobe Enterprise / Admin Console entitlement.*
 
 ## Features
 
 - **Application Inventory**: Complete list of installed Adobe applications
-- **Version Tracking**: Current vs latest version comparison
+- **Version Tracking**: Current vs latest version comparison (needs RUM, except CCD via helpx)
 - **Update Status**: Color-coded indicators (green=up-to-date, red=update needed, grey=unknown)
 - **Year Edition Detection**: Automatic mapping to CC 2025, CC 2024, etc.
 - **Smart Sorting**: Year editions sorted chronologically (newest first)
@@ -33,12 +53,12 @@ The client script is installed in MunkiReport preflight. It runs on each check-i
 
 Every check-in runs `AdobeUninstaller --list` on the Mac and rewrites `preflight.d/cache/adobe.plist`. If that command fails or prints nothing, the previous report is left in place. A successful list with no apps still clears the report.
 
-Adobe is contacted only when the last successful contact is missing or older than 6 hours. That time is stored in `preflight.d/cache/adobe_remote.plist` and is written only after a success:
+If RUM is installed, Adobe is contacted only when the last successful contact is missing or older than 6 hours. That time is stored in `preflight.d/cache/adobe_remote.plist` and is written only after a success:
 
 - `RemoteUpdateManager --action=list` asks Adobe's update service for the latest versions. Return code 0 is success.
-- Creative Cloud Desktop (`KCCC`) looks up the current installer version on helpx.adobe.com.
+- Creative Cloud Desktop (`KCCC`) looks up the current installer version on helpx.adobe.com (does not need RUM).
 
-If either contact fails, its success time is left unchanged, so the next check-in tries again. The last good latest versions are kept until a new contact succeeds.
+If either contact fails, its success time is left unchanged, so the next check-in tries again. The last good latest versions are kept until a new contact succeeds. Without RUM, inventory still uploads; only latest-version / update-status stay empty.
 
 ## Table Schema
 
@@ -56,8 +76,8 @@ If either contact fails, its success time is left unchanged, so the next check-i
 ### Client Tab
 Detailed table showing all Adobe applications with version comparison and color-coded update status:
 - 🟢 **Green "Yes"** - Up-to-date
-- 🔴 **Red "No"** - Update available  
-- 🟡 **Yellow "Unknown"** - Cannot determine
+- 🔴 **Red "No"** - Update available
+- ⚪ **Grey "Unknown"** - Cannot determine (common when RUM is not installed)
 
 ### Widgets
 - **App Names**: Distribution of installed applications
@@ -70,9 +90,9 @@ Complete listing view with sortable columns for fleet management.
 
 ## Installation
 
-1. Deploy Adobe Remote Update Manager and Adobe Uninstaller to client machines
+1. Deploy **AdobeUninstaller** to client machines at `/usr/local/bin/AdobeUninstaller` (required). Deploy **RUM** to `/usr/local/bin/RemoteUpdateManager` only if you want update-status reporting.
 2. Enable the Adobe module in your MunkiReport configuration
-3. Data collection starts automatically on next Munki run
+3. Data collection starts automatically on the next MunkiReport client check-in
 
 ## Data Management
 
@@ -80,4 +100,5 @@ New client check-ins automatically calculate and store correct year editions.
 
 ## Troubleshooting
 
-- **No data**: Verify Adobe tools are installed at correct paths
+- **No data**: Verify AdobeUninstaller is at `/usr/local/bin/AdobeUninstaller` and that `AdobeUninstaller --list` works on the Mac
+- **Everything Unknown / no latest versions**: Expected without RUM, or when RUM has never succeeded; install RUM or fix its network/Adobe contact if you want Yes/No status

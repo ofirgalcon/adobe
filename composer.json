@@ -2,5 +2,6 @@
     "name": "ofirgalcon/adobe",
     "description": "Adobe Creative Cloud apps module for MunkiReport (year edition detection and version tracking).",
     "license": "MIT",
+    "version": "1.2.2",
     "homepage": "https://github.com/ofirgalcon/adobe"
 }
