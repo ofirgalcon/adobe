@@ -57,6 +57,7 @@ If RUM is installed, Adobe is contacted only when the last successful contact is
 
 - `RemoteUpdateManager --action=list` asks Adobe's update service for the latest versions. The collector treats RUM's printed `RemoteUpdateManager exiting with Return Code (0)` line as success — not the process exit status. Partial results (for example Return Code 2) can still supply latest versions for the apps they list.
 - Creative Cloud Desktop (`KCCC`) looks up the current installer version on helpx.adobe.com (does not need RUM).
+- Camera Raw (`ACR`) is usually omitted by `AdobeUninstaller --list`. Installed version is read from the shared plugin Info.plist under `/Library/Application Support/Adobe/Plug-Ins/…/Camera Raw.plugin` (build suffixes like `(2795)` / `f2795` are stripped for comparison), then merged with RUM like other apps. RUM’s product list and Return Code are read from stdout+stderr (RUM 3.x puts them on stderr).
 
 If either contact fails, its success time is left unchanged, so the next check-in tries again. The last good latest versions are kept until a new contact succeeds. Without RUM, inventory still uploads; only latest-version / update-status stay empty.
 
